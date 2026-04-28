@@ -1,0 +1,85 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Student profile tracking points, level, and conservation impact.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "grade": { "type": "integer" },
+        "points": { "type": "integer" },
+        "modulesCompleted": { "type": "array" },
+        "quizzesCompleted": { "type": "array" },
+        "impactScore": { "type": "integer" },
+        "role": { "type": "string", "enum": ["student", "admin"] }
+      },
+      "required": ["userId", "displayName", "grade", "points"]
+    },
+    "Module": {
+      "title": "Learning Module",
+      "description": "Educational module content.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "category": { "type": "string", "enum": ["water", "waste", "recycling", "sustainability"] },
+        "gradeRange": { "type": "string" },
+        "steps": { "type": "array" }
+      },
+      "required": ["title", "description", "category"]
+    },
+    "WasteCollector": {
+      "title": "Waste Collector",
+      "description": "Information about local waste collectors.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "contact": { "type": "string" },
+        "wasteTypes": { "type": "array" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        },
+        "isAvailable": { "type": "boolean" }
+      },
+      "required": ["name", "contact", "wasteTypes", "location"]
+    },
+    "PickupRequest": {
+      "title": "Pickup Request",
+      "description": "Request for waste collection.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "collectorId": { "type": "string" },
+        "wasteType": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "completed"] },
+        "location": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "collectorId", "wasteType", "status"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Individual student profiles."
+    },
+    "modules/{moduleId}": {
+      "schema": "Module",
+      "description": "Available educational modules."
+    },
+    "collectors/{collectorId}": {
+      "schema": "WasteCollector",
+      "description": "Directory of waste collectors."
+    },
+    "pickups/{pickupId}": {
+      "schema": "PickupRequest",
+      "description": "History and status of waste collection requests."
+    }
+  }
+}

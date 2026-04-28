@@ -1,0 +1,13 @@
+{
+  "name": "EcoDrop: Zero Water Day",
+  "description": "An interactive educational platform for school students to learn water conservation and waste management through gamified rewards and real-time community action.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "educational_modules",
+    "quiz_system",
+    "reward_redemption",
+    "waste_collection_tracking"
+  ]
+}

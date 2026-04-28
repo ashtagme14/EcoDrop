@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Functions ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Entity Validations ---
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'grade', 'points']) &&
+             data.keys().size() <= 10 &&
+             data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() <= 100 &&
+             data.grade is int && data.grade >= 1 && data.grade <= 12 &&
+             data.points is int && data.points >= 0 &&
+             (!data.keys().contains('role') || data.role == 'student');
+    }
+
+    function isValidPickupRequest(data) {
+      return data.keys().hasAll(['studentId', 'collectorId', 'wasteType', 'status', 'timestamp']) &&
+             data.studentId == request.auth.uid &&
+             data.collectorId is string &&
+             data.wasteType is string && data.wasteType.size() <= 50 &&
+             data.status in ['pending', 'accepted', 'completed'] &&
+             data.timestamp is string; // or timestamp type
+    }
+
+    // --- Collection Rules ---
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // Profiles are private
+      allow create: if isOwner(userId) && isValidUserProfile(incoming());
+      allow update: if isOwner(userId) && 
+                      isValidUserProfile(incoming()) &&
+                      incoming().userId == existing().userId &&
+                      // Action: Update Progress
+                      (incoming().diff(existing()).affectedKeys().hasOnly(['points', 'modulesCompleted', 'quizzesCompleted', 'impactScore', 'grade', 'displayName']));
+    }
+
+    match /modules/{moduleId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow write: if false; // Only via Admin Console (not implemented in client)
+    }
+
+    match /collectors/{collectorId} {
+      allow get, list: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /pickups/{pickupId} {
+      allow get: if isSignedIn() && (isOwner(existing().studentId) || isOwner(existing().collectorId));
+      allow list: if isSignedIn() && (resource.data.studentId == request.auth.uid);
+      allow create: if isSignedIn() && 
+                      isValidId(pickupId) && 
+                      isValidPickupRequest(incoming()) &&
+                      exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+                      exists(/databases/$(database)/documents/collectors/$(incoming().collectorId));
+      allow update: if isSignedIn() &&
+                      isValidPickupRequest(incoming()) &&
+                      incoming().studentId == existing().studentId &&
+                      (
+                        // Action: Update Status
+                        incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+                      );
+    }
+  }
+}
