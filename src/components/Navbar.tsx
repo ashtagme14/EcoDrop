@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router';
-import { Home, BookOpen, Trophy, Truck, User, Droplets, Brain } from 'lucide-react';
+import { Home, BookOpen, Trophy, Truck, User, Droplets, Brain, Activity } from 'lucide-react';
 
 export default function Navbar() {
   const navItems = [
@@ -9,6 +9,7 @@ export default function Navbar() {
     { to: '/quiz', icon: Brain, label: 'Quiz' },
     { to: '/collect', icon: Truck, label: 'Recycle' },
     { to: '/rewards', icon: Trophy, label: 'Rewards' },
+    { to: '/labs', icon: Activity, label: 'Labs' },
     { to: '/profile', icon: User, label: 'Me' },
   ];
 

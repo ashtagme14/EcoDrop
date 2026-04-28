@@ -14,6 +14,7 @@ import Profile from './pages/Profile';
 import QuizPortal from './pages/QuizPortal';
 import Login from './pages/Login';
 import Onboarding from './pages/Onboarding';
+import LabObservations from './pages/LabObservations';
 import { useAuth } from './hooks/useAuth';
 
 function ProtectedRoute({ children, profile }: { children: React.ReactNode; profile: any }) {
@@ -55,6 +56,7 @@ export default function App() {
             <Route path="/collect" element={<ProtectedRoute profile={profile}><CollectorView /></ProtectedRoute>} />
             <Route path="/rewards" element={<ProtectedRoute profile={profile}><RewardsStore /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute profile={profile}><Profile /></ProtectedRoute>} />
+            <Route path="/labs" element={<LabObservations />} />
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
